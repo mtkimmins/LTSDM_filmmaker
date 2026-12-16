@@ -37,8 +37,9 @@ over the top with the frame holes knocked out.
   2026-12-15 from LTSDM_hack photos, phase confirmed (frame 1 is the
   window 30° counterclockwise from small nub A). All at r = 8.7 mm,
   angles clockwise from frame 1, printed side: A small +30°, B small
-  −20°, C small +105°, D big −95°, E big +165°. Guides oversize
-  (small Ø2.3, big Ø2.6) with centre dots; not yet fit-tested.
+  −20°, C small +105°, D big −95°, E big +165°. Guides are
+  (small Ø2.1, big Ø2.4 = measured nub + 0.2 mm) with centre dots;
+  not yet fit-tested.
   Align the frames to the carousel windows, mark the nub positions from
   the carousel, then punch.
 - Image orientation on the disc assumes the projector lens inverts the

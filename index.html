@@ -241,7 +241,7 @@
               Check the 50&nbsp;mm ruler on the sheet with a real ruler before cutting.</li>
           <li>Cut each disc out on the dashed 38&nbsp;mm circle; punch the centre hole.</li>
           <li>Align frame 1 (white triangle) opposite the carousel’s black marker.</li>
-          <li>White circles <strong>A–E are nub punch guides</strong> (photo-estimated, oversize).
+          <li>White circles <strong>A–E are nub punch guides</strong> (Ø2.1 small / Ø2.4 big = measured nub + 0.2 mm).
               Punch on each centre dot; if a hole binds, enlarge only that hole.
               The pattern fits the carousel one way only.</li>
           <li>Empty frames print as clear, unprinted holes in the black disc.</li>
@@ -499,8 +499,8 @@ function discGroup(cx, cy, opts){
   out.push('<polygon points="'+cx+','+f3(cy-17.35)+' '+f3(cx-1.05)+','+f3(cy-18.75)+' '+
            f3(cx+1.05)+','+f3(cy-18.75)+'" fill="#fff"/>');
   // nub punch guides A-E: r 8.7 mm, angles clockwise from frame 1
-  // (photo-estimated 2026-12-15, phase confirmed; oversize guides)
-  [["A",30,2.3],["B",-20,2.3],["C",105,2.3],["D",-95,2.6],["E",165,2.6]]
+  // (photo-estimated 2026-12-15, phase confirmed; guide = measured nub + 0.2)
+  [["A",30,2.1],["B",-20,2.1],["C",105,2.1],["D",-95,2.4],["E",165,2.4]]
   .forEach(function(n){
     var a = n[1]*Math.PI/180;
     var x = cx + 8.7*Math.sin(a), y = cy - 8.7*Math.cos(a);
@@ -879,7 +879,7 @@ function sheetSVG(){
     '<text x="14" y="18.5" font-family="sans-serif" font-size="3.6">Print at 100% / Actual size (turn “Fit to page” OFF) on transparency film.</text>',
     '<text x="14" y="23.5" font-family="sans-serif" font-size="3.6">Check the 50 mm ruler below before cutting. Cut on the dashed 38.0 mm circle,</text>',
     '<text x="14" y="28.5" font-family="sans-serif" font-size="3.6">punch the centre hole, align frame 1 (white triangle) opposite the carousel marker.</text>',
-    '<text x="14" y="33.5" font-family="sans-serif" font-size="3.6">White circles A-E are nub punch guides (r 8.7 mm, oversize) — punch on each centre dot.</text>',
+    '<text x="14" y="33.5" font-family="sans-serif" font-size="3.6">White circles A-E are nub punch guides (r 8.7 mm; small 2.1, big 2.4) — punch on each centre dot.</text>',
     '<text x="14" y="38.5" font-family="sans-serif" font-size="3.6">Orientation: ' +
       (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)") +
       '. Empty frames are clear. Numbering is clockwise from the printed side.</text>'];
