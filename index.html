@@ -241,8 +241,9 @@
               Check the 50&nbsp;mm ruler on the sheet with a real ruler before cutting.</li>
           <li>Cut each disc out on the dashed 38&nbsp;mm circle; punch the centre hole.</li>
           <li>Align frame 1 (white triangle) opposite the carousel’s black marker.</li>
-          <li><strong>Mount holes are not printed</strong> — their positions aren’t measured yet.
-              Seat the disc in the carousel, mark the nub positions from the carousel itself, then punch.</li>
+          <li>White circles <strong>A–E are nub punch guides</strong> (photo-estimated, oversize).
+              Punch on each centre dot; if a hole binds, enlarge only that hole.
+              The pattern fits the carousel one way only.</li>
           <li>Empty frames print as clear, unprinted holes in the black disc.</li>
         </ul>
       </section>
@@ -497,6 +498,19 @@ function discGroup(cx, cy, opts){
   // frame-1 triangle in the outer margin
   out.push('<polygon points="'+cx+','+f3(cy-17.35)+' '+f3(cx-1.05)+','+f3(cy-18.75)+' '+
            f3(cx+1.05)+','+f3(cy-18.75)+'" fill="#fff"/>');
+  // nub punch guides A-E: r 8.7 mm, angles clockwise from frame 1
+  // (photo-estimated 2026-12-15, phase confirmed; oversize guides)
+  [["A",30,2.3],["B",-20,2.3],["C",105,2.3],["D",-95,2.6],["E",165,2.6]]
+  .forEach(function(n){
+    var a = n[1]*Math.PI/180;
+    var x = cx + 8.7*Math.sin(a), y = cy - 8.7*Math.cos(a);
+    out.push('<circle cx="'+f3(x)+'" cy="'+f3(y)+'" r="'+(n[2]/2)+'" fill="#fff"/>');
+    out.push('<circle cx="'+f3(x)+'" cy="'+f3(y)+'" r="0.18" fill="#000"/>');
+    if(!opts.preview){
+      out.push('<text x="'+f3(x)+'" y="'+f3(y-n[2]/2-0.7)+'" font-family="sans-serif" '+
+        'font-size="1.5" fill="#fff" text-anchor="middle">'+n[0]+'</text>');
+    }
+  });
   if(!opts.preview){
     out.push('<text x="'+cx+'" y="'+f3(cy-6.4)+'" font-family="sans-serif" font-size="1.7" '+
       'font-weight="bold" fill="#fff" text-anchor="middle">LTSDM TEST</text>');
@@ -865,7 +879,7 @@ function sheetSVG(){
     '<text x="14" y="18.5" font-family="sans-serif" font-size="3.6">Print at 100% / Actual size (turn “Fit to page” OFF) on transparency film.</text>',
     '<text x="14" y="23.5" font-family="sans-serif" font-size="3.6">Check the 50 mm ruler below before cutting. Cut on the dashed 38.0 mm circle,</text>',
     '<text x="14" y="28.5" font-family="sans-serif" font-size="3.6">punch the centre hole, align frame 1 (white triangle) opposite the carousel marker.</text>',
-    '<text x="14" y="33.5" font-family="sans-serif" font-size="3.6">Mount holes are NOT printed (not yet measured) — mark the nubs from the carousel, then punch.</text>',
+    '<text x="14" y="33.5" font-family="sans-serif" font-size="3.6">White circles A-E are nub punch guides (r 8.7 mm, oversize) — punch on each centre dot.</text>',
     '<text x="14" y="38.5" font-family="sans-serif" font-size="3.6">Orientation: ' +
       (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)") +
       '. Empty frames are clear. Numbering is clockwise from the printed side.</text>'];
@@ -898,7 +912,7 @@ function singleDiscSVG(){
     '<text x="26" y="52" font-family="sans-serif" font-size="2.6" text-anchor="middle">Print at 100% / Actual size.</text>',
     '<text x="26" y="56" font-family="sans-serif" font-size="2.6" text-anchor="middle">Cut on the dashed 38.0 mm circle.</text>',
     '<text x="26" y="60" font-family="sans-serif" font-size="2.6" text-anchor="middle">Frame 1 triangle opposite the carousel marker.</text>',
-    '<text x="26" y="64" font-family="sans-serif" font-size="2.6" text-anchor="middle">Mount holes not printed — mark from carousel.</text>',
+    '<text x="26" y="64" font-family="sans-serif" font-size="2.6" text-anchor="middle">Punch nub guides A-E on their centre dots.</text>',
     '<text x="26" y="68" font-family="sans-serif" font-size="2.6" text-anchor="middle">Orientation: '+
       (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)")+'</text>',
     '</svg>'].join("\n");

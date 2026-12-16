@@ -33,7 +33,12 @@ over the top with the frame holes knocked out.
 
 - Frame 1 is marked with a white triangle; align it opposite the
   carousel's black marker.
-- Mount holes are not printed — their positions are not yet measured.
+- Nub punch guides A–E are printed on each disc: photo-estimated
+  2026-12-15 from LTSDM_hack photos, phase confirmed (frame 1 is the
+  window 30° counterclockwise from small nub A). All at r = 8.7 mm,
+  angles clockwise from frame 1, printed side: A small +30°, B small
+  −20°, C small +105°, D big −95°, E big +165°. Guides oversize
+  (small Ø2.3, big Ø2.6) with centre dots; not yet fit-tested.
   Align the frames to the carousel windows, mark the nub positions from
   the carousel, then punch.
 - Image orientation on the disc assumes the projector lens inverts the
