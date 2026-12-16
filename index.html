@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>LTSDM Filmmaker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef3f7; --panel:#ffffff; --panel2:#f4f8fb; --ink:#17242f; --muted:#5a6d7a;
+    --line:#d7e2ea; --accent:#0e7c86; --accent-ink:#ffffff; --amber:#f2a81d; --amber-soft:#fdf0d7;
+    --danger:#c0392b; --stage:#10181f; --shadow:0 10px 30px rgba(23,52,71,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d151c; --panel:#16222c; --panel2:#1b2a36; --ink:#eef5f9; --muted:#a7bcc9;
+      --line:#2a3d4b; --accent:#2bb3bf; --accent-ink:#062a2e; --amber:#f5b83d; --amber-soft:#3a2f14;
+      --danger:#ff8a7a; --stage:#05090d; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input,select{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-family:"Baloo 2","Nunito",sans-serif;font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.08;margin:0 0 6px}
+  h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:1.25rem;margin:0 0 10px}
+  .lede{color:var(--muted);margin:0 0 4px;max-width:46rem;font-size:1.02rem}
+  .privacy{display:inline-flex;gap:8px;align-items:center;background:var(--amber-soft);
+    border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.9rem;margin-top:10px}
+  .steps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:18px 0;padding:0}
+  .steps li{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:7px 14px 7px 8px;font-weight:800;font-size:.92rem}
+  .steps .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);color:var(--accent-ink);font-size:.9rem}
+  .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:18px;align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .dropzone{border:2.5px dashed var(--accent);border-radius:16px;background:var(--panel2);
+    padding:18px;text-align:center;transition:background .15s,border-color .15s}
+  .dropzone.drag{background:var(--amber-soft);border-color:var(--amber)}
+  .dropzone p{margin:4px 0;color:var(--muted)}
+  .dropzone strong{font-size:1.05rem;color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+    font-weight:800;padding:10px 18px;text-decoration:none}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:#3a2703}
+  .btn.danger{color:var(--danger)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.big{width:100%;font-size:1.08rem;padding:14px 18px;border-radius:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row .spacer{flex:1}
+  /* ---- editor stage ---- */
+  .stage-wrap{margin-top:16px}
+  .stage{position:relative;width:100%;aspect-ratio:4/3;background:var(--stage);
+    border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .crop-window{position:absolute;border:3px solid #fff;border-radius:4px;
+    box-shadow:0 0 0 9999px rgba(4,10,14,.62),0 0 0 4px rgba(242,168,29,.9);
+    pointer-events:none;
+    background:
+      linear-gradient(to right,transparent calc(33.333% - .5px),rgba(255,255,255,.45) calc(33.333% - .5px),rgba(255,255,255,.45) calc(33.333% + .5px),transparent calc(33.333% + .5px)),
+      linear-gradient(to right,transparent calc(66.666% - .5px),rgba(255,255,255,.45) calc(66.666% - .5px),rgba(255,255,255,.45) calc(66.666% + .5px),transparent calc(66.666% + .5px)),
+      linear-gradient(to bottom,transparent calc(33.333% - .5px),rgba(255,255,255,.45) calc(33.333% - .5px),rgba(255,255,255,.45) calc(33.333% + .5px),transparent calc(33.333% + .5px)),
+      linear-gradient(to bottom,transparent calc(66.666% - .5px),rgba(255,255,255,.45) calc(66.666% - .5px),rgba(255,255,255,.45) calc(66.666% + .5px),transparent calc(66.666% + .5px));}
+  .crop-tag{position:absolute;top:6px;left:6px;background:var(--amber);color:#3a2703;
+    font-size:.78rem;font-weight:800;border-radius:8px;padding:3px 9px;white-space:nowrap}
+  .crop-handle{position:absolute;right:-24px;bottom:-24px;width:48px;height:48px;border-radius:50%;
+    background:var(--amber);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);
+    display:grid;place-items:center;color:#3a2703;font-weight:900;font-size:1.05rem;
+    pointer-events:auto;touch-action:none;cursor:nwse-resize}
+  .stage-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    color:#cfe0ea;padding:24px}
+  .stage-empty .big-emoji{font-size:2.6rem;display:block;margin-bottom:8px}
+  .hint{color:var(--muted);font-size:.92rem;margin:10px 2px 0}
+  .controls{margin-top:14px;display:grid;gap:12px}
+  .slider-row{display:grid;grid-template-columns:118px 1fr 52px;gap:10px;align-items:center}
+  .slider-row label{font-weight:800;font-size:.94rem}
+  .slider-row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
+  input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+  .frame-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .frame-title .which{font-family:"Baloo 2",sans-serif;font-size:1.3rem}
+  .frame-title .fname{color:var(--muted);font-size:.9rem;word-break:break-all}
+  /* ---- disc + slots ---- */
+  .disc-box{display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);
+    border-radius:16px;padding:10px}
+  .disc-box svg{width:min(100%,360px);height:auto;display:block}
+  .disc-box .frame-hit{cursor:pointer}
+  .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+  @media (max-width:420px){.slots{grid-template-columns:repeat(4,1fr)}}
+  .slot{position:relative;border:2.5px solid var(--line);border-radius:12px;background:var(--panel2);
+    padding:0;overflow:hidden;aspect-ratio:6/5;min-height:44px}
+  .slot.selected{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber-soft)}
+  .slot .thumb-clip{position:absolute;inset:0;overflow:hidden}
+  .slot .thumb-clip img{position:absolute;width:114.29%;height:117.14%;left:-7.145%;top:-8.57%;object-fit:cover}
+  .slot .num{position:absolute;left:5px;top:3px;font-weight:900;font-size:.85rem;
+    background:rgba(10,20,28,.72);color:#fff;border-radius:7px;padding:1px 7px;z-index:2}
+  .slot.empty .num{background:none;color:var(--muted);font-size:1.15rem;left:50%;top:50%;
+    transform:translate(-50%,-50%);padding:0}
+  .slot .dot{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;
+    background:var(--amber);border:2px solid #fff;z-index:2}
+  .progress{font-weight:800;margin:12px 2px 0}
+  .progress .bar{height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);
+    overflow:hidden;margin-top:6px}
+  .progress .fill{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{flex:1;border:0;background:var(--panel2);color:var(--ink);font-weight:800;padding:10px 6px}
+  .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+  .notes{color:var(--muted);font-size:.92rem;line-height:1.5}
+  .notes li{margin-bottom:5px}
+  .status{min-height:1.4em;font-weight:700;margin:12px 2px 0}
+  /* modal */
+  .modal-back{position:fixed;inset:0;background:rgba(6,14,20,.55);display:none;
+    place-items:center;padding:18px;z-index:50}
+  .modal-back.open{display:grid}
+  .modal{background:var(--panel);color:var(--ink);border-radius:18px;max-width:430px;width:100%;
+    padding:22px;box-shadow:var(--shadow)}
+  .modal h2{margin-top:0}
+  .modal p{color:var(--muted);line-height:1.5}
+  .modal .row{margin-top:16px}
+  .modal .row .btn{flex:1}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Turn your photos into a projector film disc</h1>
+  <p class="lede">Pick 12 photos, frame each one in the little 6:5 window, and download a
+    print-ready sheet of 38&nbsp;mm film discs for your custom LTSDM cartridge.</p>
+  <span class="privacy">🔒 Your photos never leave this device — everything happens right here in your browser.</span>
+
+  <ol class="steps">
+    <li><span class="n">1</span> Add photos</li>
+    <li><span class="n">2</span> Frame each photo</li>
+    <li><span class="n">3</span> Add it to the disc</li>
+    <li><span class="n">4</span> Download &amp; print</li>
+  </ol>
+
+  <div class="grid">
+    <!-- ============ EDITOR ============ -->
+    <section class="card" aria-label="Photo framing editor">
+      <h2>1 · Add photos</h2>
+      <div class="dropzone" id="dropzone">
+        <strong>Drop photos here</strong>
+        <p>…or choose them from your device. Adding several at once fills the next empty frames in order.</p>
+        <button class="btn primary" id="pickBtn" type="button">Choose photos</button>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        <input type="file" id="replaceInput" accept="image/*" hidden>
+      </div>
+
+      <div class="frame-title">
+        <span class="which" id="frameWhich">Frame 1 of 12</span>
+        <span class="fname" id="frameName">No photo yet</span>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <canvas id="stageCanvas"></canvas>
+          <div class="crop-window" id="cropWindow" hidden>
+            <span class="crop-tag">This part projects · 6:5</span>
+            <div class="crop-handle" id="cropHandle" role="slider" tabindex="0"
+                 aria-label="Resize crop window" aria-valuemin="35" aria-valuemax="94" aria-valuenow="78">⤡</div>
+          </div>
+          <div class="stage-empty" id="stageEmpty">
+            <div><span class="big-emoji">🎞️</span>
+            Add a photo above, then drag it around under the frame window.<br>
+            The darkened parts are what gets cut off.</div>
+          </div>
+        </div>
+        <p class="hint">Drag the photo to move it · pinch or scroll to zoom ·
+          drag the amber corner (or the “Window size” slider) to make the crop window bigger or smaller.</p>
+      </div>
+
+      <div class="controls">
+        <div class="slider-row">
+          <label for="zoomSlider">Zoom</label>
+          <input type="range" id="zoomSlider" min="100" max="500" step="1" value="112" disabled>
+          <output id="zoomOut">—</output>
+        </div>
+        <div class="slider-row">
+          <label for="cropSlider">Window size</label>
+          <input type="range" id="cropSlider" min="35" max="94" step="1" value="78" disabled>
+          <output id="cropOut">—</output>
+        </div>
+        <div class="row">
+          <button class="btn" id="rotateBtn" type="button" disabled>⟳ Rotate 90°</button>
+          <button class="btn" id="fitBtn" type="button" disabled>Fit photo</button>
+          <button class="btn" id="replaceBtn" type="button">Replace photo</button>
+          <span class="spacer"></span>
+          <button class="btn danger" id="removeBtn" type="button" disabled>Remove</button>
+        </div>
+        <button class="btn amber big" id="addBtn" type="button" disabled>Add to film disc → next frame</button>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ============ DISC + EXPORT ============ -->
+    <div>
+      <section class="card" aria-label="Film disc preview">
+        <h2>Your film disc</h2>
+        <div class="disc-box" id="discBox"></div>
+        <div class="slots" id="slots" role="group" aria-label="Choose a frame"></div>
+        <div class="progress">
+          <span id="progressText">0 of 12 frames filled</span>
+          <div class="bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+        <p class="hint">Tap a frame on the disc or in the strip to frame that photo.
+          An amber dot means the photo is placed but you haven’t framed it yet.
+          Frame 1 is at the top (white triangle) and numbering runs clockwise from the printed side.</p>
+        <div class="row" style="margin-top:12px">
+          <span class="spacer"></span>
+          <button class="btn danger" id="clearBtn" type="button">Clear all frames</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Download and print">
+        <h2>Download &amp; print</h2>
+        <p class="notes" style="margin-top:0">Which way up should the photos sit on the film?
+          The projector lens is expected to flip the image, so “Lens-flip” is the default —
+          but that hasn’t been projector-tested yet. If your test disc projects upside-down,
+          switch this and re-print.</p>
+        <div class="seg" role="group" aria-label="Photo orientation on film">
+          <button type="button" id="orientNormal" aria-pressed="true">Lens-flip (default)</button>
+          <button type="button" id="orientFlipped" aria-pressed="false">Flipped 180°</button>
+        </div>
+        <div style="display:grid;gap:10px;margin-top:16px">
+          <button class="btn primary big" id="exportSheetBtn" type="button">Download 5-disc sheet (Letter SVG)</button>
+          <button class="btn big" id="exportDiscBtn" type="button">Download single disc (SVG)</button>
+        </div>
+        <ul class="notes" style="padding-left:1.2em;margin-bottom:0">
+          <li>Print on transparency film at <strong>100% / Actual size</strong> — turn “Fit to page” off.
+              Check the 50&nbsp;mm ruler on the sheet with a real ruler before cutting.</li>
+          <li>Cut each disc out on the dashed 38&nbsp;mm circle; punch the centre hole.</li>
+          <li>Align frame 1 (white triangle) opposite the carousel’s black marker.</li>
+          <li><strong>Mount holes are not printed</strong> — their positions aren’t measured yet.
+              Seat the disc in the carousel, mark the nub positions from the carousel itself, then punch.</li>
+          <li>Empty frames print as clear, unprinted holes in the black disc.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <p id="modalBody"></p>
+    <div class="row">
+      <button class="btn" id="modalCancel" type="button"></button>
+      <button class="btn primary" id="modalOk" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= film geometry (measured — do not change) ================= */
+var DISC_R = 19.0;            // 38.0 mm diameter
+var FRAME_R = 15.0;           // frame centre radius
+var FRAME_W = 4.2, FRAME_H = 3.5;   // radial x tangential, 6:5
+var BLEED_W = 4.8, BLEED_H = 4.1;   // frame + 0.3 mm bleed per side
+var HOLE_R = 4.75;            // 9.5 mm centre hole
+var ASPECT = FRAME_W / FRAME_H;     // 1.2
+
+/* ================= state ================= */
+var frames = new Array(12).fill(null); // {name,url,img,rotation,state,thumb,framed,_eff,_effRot}
+var selected = 0;
+var flipped = false;                   // orientation toggle: theta+90 vs theta-90
+var work = null; // {slot,frame,rotation,cropW,scale,imgX,imgY,dirty,edited,thumb}
+var workNorm = null; // normalized snapshot so stage resizes preserve the crop
+
+var $ = function(id){ return document.getElementById(id); };
+var stage = $("stage"), canvas = $("stageCanvas"), ctx = canvas.getContext("2d");
+var cropWindowEl = $("cropWindow"), cropHandle = $("cropHandle");
+
+function setStatus(msg){ $("status").textContent = msg || ""; }
+function effDims(img, rotation){
+  return (rotation % 180 === 0) ? {w: img.naturalWidth, h: img.naturalHeight}
+                                 : {w: img.naturalHeight, h: img.naturalWidth};
+}
+function stageSize(){ return {w: stage.clientWidth, h: stage.clientHeight}; }
+
+/* ================= crop maths =================
+   Display model: crop window is centred on the stage, cropW px wide.
+   The photo is drawn at `scale` px per photo-pixel with its top-left
+   (in rotated-photo space) at imgX/imgY. The crop rect in photo pixels
+   is derived from those, so dragging the photo, zooming, and resizing
+   the window are three views of the same rectangle. */
+function cropRectOf(w, W, H){
+  var cropH = w.cropW / ASPECT;
+  var left = W/2 - w.cropW/2, top = H/2 - cropH/2;
+  return { x:(left - w.imgX)/w.scale, y:(top - w.imgY)/w.scale,
+           w: w.cropW/w.scale, h: cropH/w.scale };
+}
+function minCoverScale(w, W, H){
+  var d = effDims(w.frame.img, w.rotation);
+  return Math.max(w.cropW/d.w, (w.cropW/ASPECT)/d.h);
+}
+function clampWork(){
+  if(!work) return;
+  var s = stageSize(), W = s.w, H = s.h;
+  var d = effDims(work.frame.img, work.rotation);
+  work.cropW = Math.min(work.cropW, W*0.96, H*0.94*ASPECT);
+  work.cropW = Math.max(work.cropW, Math.min(W*0.35, W*0.96));
+  var minS = minCoverScale(work, W, H);
+  if(work.scale < minS) work.scale = minS;
+  if(work.scale > minS*6) work.scale = minS*6;
+  var imgW = d.w*work.scale, imgH = d.h*work.scale;
+  var cropH = work.cropW/ASPECT;
+  var left = W/2 - work.cropW/2, top = H/2 - cropH/2;
+  // photo must fully cover the crop window: no empty bars in the frame
+  work.imgX = Math.min(left, Math.max(left + work.cropW - imgW, work.imgX));
+  work.imgY = Math.min(top,  Math.max(top + cropH - imgH, work.imgY));
+}
+function snapshotNorm(){
+  if(!work) { workNorm = null; return; }
+  var s = stageSize(), d = effDims(work.frame.img, work.rotation);
+  workNorm = {
+    cropFrac: work.cropW / s.w,
+    scaleNorm: work.scale / s.w,
+    dxNorm: (work.imgX + d.w*work.scale/2 - s.w/2) / s.w,
+    dyNorm: (work.imgY + d.h*work.scale/2 - s.h/2) / s.w
+  };
+}
+function applyNorm(norm){
+  var s = stageSize(), d = effDims(work.frame.img, work.rotation);
+  work.cropW = norm.cropFrac * s.w;
+  work.scale = norm.scaleNorm * s.w;
+  work.imgX = s.w/2 + norm.dxNorm*s.w - d.w*work.scale/2;
+  work.imgY = s.h/2 + norm.dyNorm*s.w - d.h*work.scale/2;
+  clampWork();
+}
+function defaultState(img, rotation){
+  // reference stage 1000x750; state is normalized so real size doesn't matter
+  var W = 1000, cropW = 0.78*W, d = effDims(img, rotation);
+  var scale = Math.max(cropW/d.w, (cropW/ASPECT)/d.h) * 1.12;
+  return { cropFrac: cropW/W, scaleNorm: scale/W, dxNorm: 0, dyNorm: 0 };
+}
+function fitWork(){
+  var s = stageSize(), d = effDims(work.frame.img, work.rotation);
+  work.scale = Math.max(work.cropW/d.w, (work.cropW/ASPECT)/d.h) * 1.12;
+  work.imgX = s.w/2 - d.w*work.scale/2;
+  work.imgY = s.h/2 - d.h*work.scale/2;
+  clampWork();
+}
+
+/* ================= thumbnails (the bleed crop that goes on the disc) ================= */
+function effCanvas(frame, rotation){
+  if(frame._eff && frame._effRot === rotation) return frame._eff;
+  var img = frame.img, sd = Math.min(1, 2400/Math.max(img.naturalWidth, img.naturalHeight));
+  var d = effDims(img, rotation);
+  var c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(d.w*sd)); c.height = Math.max(1, Math.round(d.h*sd));
+  var g = c.getContext("2d");
+  g.translate(c.width/2, c.height/2);
+  g.rotate(rotation*Math.PI/180);
+  g.drawImage(img, -img.naturalWidth*sd/2, -img.naturalHeight*sd/2,
+              img.naturalWidth*sd, img.naturalHeight*sd);
+  frame._eff = c; frame._effRot = rotation; frame._effScale = sd;
+  return c;
+}
+function makeThumb(frame, rotation, rect){
+  // expand crop by bleed ratio, centred; black-pad past the photo edge
+  var bw = rect.w * (BLEED_W/FRAME_W), bh = rect.h * (BLEED_H/FRAME_H);
+  var bx = rect.x + rect.w/2 - bw/2, by = rect.y + rect.h/2 - bh/2;
+  var src = effCanvas(frame, rotation), sd = frame._effScale;
+  var out = document.createElement("canvas");
+  out.width = 960; out.height = 820;           // 200 px per mm at 4.8x4.1 mm
+  var g = out.getContext("2d");
+  g.fillStyle = "#000"; g.fillRect(0,0,out.width,out.height);
+  var sx = bx*sd, sy = by*sd, sw = bw*sd, sh = bh*sd;
+  var ix = Math.max(0, sx), iy = Math.max(0, sy);
+  var ix2 = Math.min(src.width, sx+sw), iy2 = Math.min(src.height, sy+sh);
+  if(ix2 > ix && iy2 > iy){
+    g.drawImage(src, ix, iy, ix2-ix, iy2-iy,
+      (ix-sx)/sw*out.width, (iy-sy)/sh*out.height,
+      (ix2-ix)/sw*out.width, (iy2-iy)/sh*out.height);
+  }
+  return out.toDataURL("image/jpeg", 0.9);
+}
+function thumbFromState(frame){
+  var W = 1000, H = 750, st = frame.state, d = effDims(frame.img, frame.rotation);
+  var w = { frame: frame, rotation: frame.rotation, cropW: st.cropFrac*W,
+            scale: st.scaleNorm*W,
+            imgX: W/2 + st.dxNorm*W - d.w*st.scaleNorm*W/2,
+            imgY: H/2 + st.dyNorm*W - d.h*st.scaleNorm*W/2 };
+  return makeThumb(frame, frame.rotation, cropRectOf(w, W, H));
+}
+var thumbTimer = null;
+function refreshWorkThumb(now){
+  if(!work) return;
+  var run = function(){
+    if(!work) return;
+    var s = stageSize();
+    work.thumb = makeThumb(work.frame, work.rotation, cropRectOf(work, s.w, s.h));
+    renderDisc(); renderSlots();
+  };
+  if(now){ run(); return; }
+  clearTimeout(thumbTimer); thumbTimer = setTimeout(run, 90);
+}
+
+/* ================= editor rendering ================= */
+function drawStage(){
+  var s = stageSize(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if(canvas.width !== Math.round(s.w*dpr) || canvas.height !== Math.round(s.h*dpr)){
+    canvas.width = Math.round(s.w*dpr); canvas.height = Math.round(s.h*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle = "#10181f"; ctx.fillRect(0,0,s.w,s.h);
+  if(!work){
+    cropWindowEl.hidden = true; $("stageEmpty").style.display = "grid";
+    return;
+  }
+  $("stageEmpty").style.display = "none";
+  var img = work.frame.img, d = effDims(img, work.rotation);
+  ctx.save();
+  ctx.translate(work.imgX + d.w*work.scale/2, work.imgY + d.h*work.scale/2);
+  ctx.rotate(work.rotation*Math.PI/180);
+  ctx.drawImage(img, -img.naturalWidth*work.scale/2, -img.naturalHeight*work.scale/2,
+                img.naturalWidth*work.scale, img.naturalHeight*work.scale);
+  ctx.restore();
+  var cropH = work.cropW/ASPECT;
+  cropWindowEl.hidden = false;
+  cropWindowEl.style.left = (s.w/2 - work.cropW/2) + "px";
+  cropWindowEl.style.top = (s.h/2 - cropH/2) + "px";
+  cropWindowEl.style.width = work.cropW + "px";
+  cropWindowEl.style.height = cropH + "px";
+}
+function syncControls(){
+  var has = !!work;
+  ["zoomSlider","cropSlider","rotateBtn","fitBtn","removeBtn","addBtn"].forEach(function(id){
+    $(id).disabled = !has;
+  });
+  $("frameWhich").textContent = "Frame " + (selected+1) + " of 12";
+  $("frameName").textContent = frames[selected] ? frames[selected].name : "No photo yet — add one above";
+  if(!has){ $("zoomOut").textContent = "—"; $("cropOut").textContent = "—"; return; }
+  var s = stageSize();
+  var zoomPct = Math.round(work.scale / minCoverScale(work, s.w, s.h) * 100);
+  $("zoomSlider").value = Math.min(500, zoomPct);
+  $("zoomOut").textContent = zoomPct + "%";
+  var cropPct = Math.round(work.cropW / s.w * 100);
+  $("cropSlider").value = cropPct;
+  $("cropOut").textContent = cropPct + "%";
+  cropHandle.setAttribute("aria-valuenow", cropPct);
+}
+function editorChanged(edited){
+  clampWork(); snapshotNorm(); drawStage(); syncControls();
+  if(work){ work.dirty = true; if(edited) work.edited = true; refreshWorkThumb(false); }
+}
+
+/* ================= disc SVG (shared by preview + export) ================= */
+function f3(n){ return Math.round(n*1000)/1000; }
+function circlePath(cx, cy, r){
+  return "M"+f3(cx-r)+" "+f3(cy)+" a"+r+" "+r+" 0 1 0 "+f3(2*r)+" 0 a"+r+" "+r+" 0 1 0 "+f3(-2*r)+" 0 Z";
+}
+function frameCenter(cx, cy, i){
+  var t = i*30*Math.PI/180;               // clockwise from top
+  return { x: cx + FRAME_R*Math.sin(t), y: cy - FRAME_R*Math.cos(t), deg: i*30 };
+}
+function frameRectPath(cx, cy, i){
+  var c = frameCenter(cx, cy, i), a = (c.deg + 90)*Math.PI/180;
+  var pts = [[-FRAME_W/2,-FRAME_H/2],[FRAME_W/2,-FRAME_H/2],[FRAME_W/2,FRAME_H/2],[-FRAME_W/2,FRAME_H/2]]
+    .map(function(p){
+      return f3(c.x + p[0]*Math.cos(a) - p[1]*Math.sin(a)) + " " +
+             f3(c.y + p[0]*Math.sin(a) + p[1]*Math.cos(a));
+    });
+  return "M" + pts.join(" L") + " Z";
+}
+function discGroup(cx, cy, opts){
+  opts = opts || {};
+  var out = [];
+  if(opts.preview){
+    out.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+DISC_R+'" fill="#cfe3ee"/>');
+  }
+  for(var i=0;i<12;i++){
+    var thumb = opts.thumbs[i];
+    if(!thumb) continue;
+    var c = frameCenter(cx, cy, i);
+    var rot = c.deg + (flipped ? -90 : 90);
+    out.push('<image href="'+thumb+'" x="'+(-BLEED_W/2)+'" y="'+(-BLEED_H/2)+
+      '" width="'+BLEED_W+'" height="'+BLEED_H+'" preserveAspectRatio="xMidYMid slice"'+
+      ' transform="translate('+f3(c.x)+' '+f3(c.y)+') rotate('+rot+')"/>');
+  }
+  // black disc over the images, frames + centre hole knocked out
+  var d = circlePath(cx, cy, DISC_R) + " " + circlePath(cx, cy, HOLE_R);
+  for(var j=0;j<12;j++) d += " " + frameRectPath(cx, cy, j);
+  out.push('<path d="'+d+'" fill="#000" fill-rule="evenodd"/>');
+  // frame-1 triangle in the outer margin
+  out.push('<polygon points="'+cx+','+f3(cy-17.35)+' '+f3(cx-1.05)+','+f3(cy-18.75)+' '+
+           f3(cx+1.05)+','+f3(cy-18.75)+'" fill="#fff"/>');
+  if(!opts.preview){
+    out.push('<text x="'+cx+'" y="'+f3(cy-6.4)+'" font-family="sans-serif" font-size="1.7" '+
+      'font-weight="bold" fill="#fff" text-anchor="middle">LTSDM TEST</text>');
+    out.push('<text x="'+cx+'" y="'+f3(cy+8.2)+'" font-family="sans-serif" font-size="1.7" '+
+      'font-weight="bold" fill="#fff" text-anchor="middle">PRINTED SIDE</text>');
+    // registration ticks
+    [[0,-1],[0,1],[-1,0],[1,0]].forEach(function(v){
+      out.push('<line x1="'+f3(cx+v[0]*20)+'" y1="'+f3(cy+v[1]*20)+'" x2="'+f3(cx+v[0]*21.6)+
+        '" y2="'+f3(cy+v[1]*21.6)+'" stroke="#888" stroke-width="0.3"/>');
+    });
+  }
+  out.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+HOLE_R+'" fill="none" stroke="#888" '+
+    'stroke-width="0.25" stroke-dasharray="1 1"/>');
+  out.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+DISC_R+'" fill="none" stroke="#888" '+
+    'stroke-width="0.25" stroke-dasharray="1.5 1.5"/>');
+  return out.join("\n");
+}
+function currentThumbs(){
+  return frames.map(function(fr, i){
+    if(work && work.slot === i && work.thumb) return work.thumb;
+    return fr ? fr.thumb : null;
+  });
+}
+function renderDisc(){
+  var parts = ['<svg viewBox="-25 -25 50 50" role="img" aria-label="Film disc preview">'];
+  parts.push(discGroup(0, 0, { preview:true, thumbs: currentThumbs() }));
+  for(var i=0;i<12;i++){
+    var c = frameCenter(0, 0, i), t = i*30*Math.PI/180;
+    var nx = 21.8*Math.sin(t), ny = -21.8*Math.cos(t);
+    if(i === selected){
+      parts.push('<circle cx="'+f3(c.x)+'" cy="'+f3(c.y)+'" r="3.6" fill="none" '+
+        'stroke="#f2a81d" stroke-width="0.55"/>');
+    }
+    parts.push('<text x="'+f3(nx)+'" y="'+f3(ny+0.8)+'" font-size="2.3" font-weight="bold" '+
+      'text-anchor="middle" fill="currentColor" opacity="0.75">'+(i+1)+'</text>');
+    parts.push('<circle class="frame-hit" data-slot="'+i+'" cx="'+f3(c.x)+'" cy="'+f3(c.y)+
+      '" r="4.6" fill="transparent"><title>Frame '+(i+1)+'</title></circle>');
+  }
+  parts.push('</svg>');
+  $("discBox").innerHTML = parts.join("\n");
+  Array.prototype.forEach.call($("discBox").querySelectorAll(".frame-hit"), function(el){
+    el.addEventListener("click", function(){ selectSlot(+el.getAttribute("data-slot")); });
+  });
+}
+function renderSlots(){
+  var thumbs = currentThumbs(), html = "";
+  for(var i=0;i<12;i++){
+    var fr = frames[i];
+    html += '<button type="button" class="slot'+(fr?"":" empty")+(i===selected?" selected":"")+
+      '" data-slot="'+i+'" aria-label="Frame '+(i+1)+(fr?": "+fr.name.replace(/"/g,""):" (empty)")+'">';
+    if(fr && thumbs[i]) html += '<span class="thumb-clip"><img alt="" src="'+thumbs[i]+'"></span>';
+    html += '<span class="num">'+(i+1)+'</span>';
+    if(fr && !fr.framed && !(work && work.slot===i && work.edited)) html += '<span class="dot" title="Not framed yet"></span>';
+    html += '</button>';
+  }
+  $("slots").innerHTML = html;
+  Array.prototype.forEach.call($("slots").querySelectorAll(".slot"), function(el){
+    el.addEventListener("click", function(){ selectSlot(+el.getAttribute("data-slot")); });
+  });
+  var filled = frames.filter(Boolean).length;
+  var framed = frames.filter(function(f){ return f && f.framed; }).length;
+  $("progressText").textContent = filled + " of 12 frames filled" +
+    (filled ? " · " + framed + " framed" : "");
+  $("progressFill").style.width = (filled/12*100) + "%";
+}
+function renderAll(){ drawStage(); syncControls(); renderDisc(); renderSlots(); }
+
+/* ================= slot selection / commit ================= */
+function commitWork(markFramed){
+  if(!work) return;
+  snapshotNorm();
+  work.frame.rotation = work.rotation;
+  work.frame.state = workNorm;
+  var s = stageSize();
+  work.frame.thumb = makeThumb(work.frame, work.rotation, cropRectOf(work, s.w, s.h));
+  work.thumb = work.frame.thumb;
+  if(markFramed || work.edited) work.frame.framed = true;
+  work.dirty = false;
+}
+function loadWork(slot){
+  var fr = frames[slot];
+  if(!fr){ work = null; workNorm = null; return; }
+  work = { slot: slot, frame: fr, rotation: fr.rotation, cropW: 100, scale: 1,
+           imgX: 0, imgY: 0, dirty: false, edited: false, thumb: fr.thumb };
+  applyNorm(fr.state); snapshotNorm();
+}
+function selectSlot(i){
+  if(work && work.slot !== i) commitWork(false);   // never lose framing by tapping around
+  selected = i;
+  loadWork(i);
+  renderAll();
+  if(frames[i]) setStatus("Framing frame " + (i+1) + " — drag the photo, then tap “Add to film disc”.");
+  else setStatus("Frame " + (i+1) + " is empty — add a photo above to fill it.");
+}
+
+/* ================= adding photos ================= */
+function loadImageFile(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){ resolve({ img: img, url: url, name: file.name || "Photo" }); };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error(file.name)); };
+    img.src = url;
+  });
+}
+function makeFrame(loaded){
+  var fr = { name: loaded.name, url: loaded.url, img: loaded.img, rotation: 0,
+             state: defaultState(loaded.img, 0), thumb: null, framed: false,
+             _eff: null, _effRot: -1, _effScale: 1 };
+  fr.thumb = thumbFromState(fr);
+  return fr;
+}
+function addFiles(fileList){
+  var files = Array.prototype.filter.call(fileList, function(f){
+    return /^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name);
+  });
+  if(!files.length){ setStatus("Those files don’t look like photos — try JPG or PNG images."); return; }
+  // successive empty frames, starting at the selected slot if it's empty
+  var order = [];
+  for(var k=0;k<12;k++){ var i = (selected+k)%12; if(!frames[i]) order.push(i); }
+  if(!order.length){
+    setStatus("All 12 frames are full. Remove a photo first, or use “Replace photo”.");
+    return;
+  }
+  var usable = files.slice(0, order.length), extra = files.length - usable.length;
+  setStatus("Loading " + usable.length + (usable.length===1 ? " photo…" : " photos…"));
+  Promise.all(usable.map(function(f){
+    return loadImageFile(f).catch(function(){ return null; });
+  })).then(function(loaded){
+    var placed = [], failed = 0;
+    loaded.forEach(function(item, idx){
+      if(!item){ failed++; return; }
+      var slot = order[idx];
+      frames[slot] = makeFrame(item);
+      placed.push(slot);
+    });
+    if(!placed.length){
+      setStatus("Couldn’t read those photos. If they’re HEIC, try exporting them as JPG first.");
+      renderAll(); return;
+    }
+    selected = placed[0];
+    loadWork(selected);
+    renderAll();
+    var msg = placed.length === 1
+      ? "Photo added to frame " + (placed[0]+1) + ". Drag it into place, then tap “Add to film disc”."
+      : placed.length + " photos added to frames " + placed.map(function(p){return p+1;}).join(", ") +
+        ". Frame each one and tap “Add to film disc” to move to the next.";
+    if(extra) msg += " " + extra + " extra photo" + (extra===1?"":"s") + " didn’t fit — the disc holds 12.";
+    if(failed) msg += " " + failed + " photo" + (failed===1?"":"s") + " couldn’t be read (HEIC sometimes needs converting to JPG).";
+    setStatus(msg);
+  });
+}
+
+/* ================= pointer interaction ================= */
+var pointers = new Map(), pinch = null, dragLast = null;
+function stagePoint(e){
+  var r = stage.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+function zoomAt(pt, newScale){
+  var ratio = newScale / work.scale;
+  work.imgX = pt.x - (pt.x - work.imgX) * ratio;
+  work.imgY = pt.y - (pt.y - work.imgY) * ratio;
+  work.scale = newScale;
+}
+stage.addEventListener("pointerdown", function(e){
+  if(!work || e.target === cropHandle) return;
+  stage.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, stagePoint(e));
+  if(pointers.size === 1) dragLast = stagePoint(e);
+  if(pointers.size === 2){
+    var pts = Array.from(pointers.values());
+    pinch = { dist: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y),
+              mid: { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 },
+              scale: work.scale };
+  }
+});
+stage.addEventListener("pointermove", function(e){
+  if(!work || !pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, stagePoint(e));
+  if(pointers.size === 2 && pinch){
+    var pts = Array.from(pointers.values());
+    var dist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+    var mid = { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 };
+    if(pinch.dist > 0) zoomAt(mid, pinch.scale * dist / pinch.dist);
+    work.imgX += mid.x - pinch.mid.x; work.imgY += mid.y - pinch.mid.y;
+    pinch.mid = mid; pinch.scale = work.scale; pinch.dist = dist;
+    editorChanged(true);
+  } else if(pointers.size === 1 && dragLast){
+    var p = stagePoint(e);
+    work.imgX += p.x - dragLast.x; work.imgY += p.y - dragLast.y;
+    dragLast = p;
+    editorChanged(true);
+  }
+});
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size < 2) pinch = null;
+  if(pointers.size === 1) dragLast = Array.from(pointers.values())[0];
+  if(pointers.size === 0){ dragLast = null; if(work) refreshWorkThumb(true); }
+}
+stage.addEventListener("pointerup", endPointer);
+stage.addEventListener("pointercancel", endPointer);
+stage.addEventListener("wheel", function(e){
+  if(!work) return;
+  e.preventDefault();
+  zoomAt(stagePoint(e), work.scale * Math.exp(-e.deltaY * 0.0015));
+  editorChanged(true);
+}, { passive:false });
+
+/* crop-window corner handle: resize the window, photo stays put */
+var handleDrag = null;
+cropHandle.addEventListener("pointerdown", function(e){
+  if(!work) return;
+  e.stopPropagation(); e.preventDefault();
+  cropHandle.setPointerCapture(e.pointerId);
+  handleDrag = true;
+});
+cropHandle.addEventListener("pointermove", function(e){
+  if(!handleDrag || !work) return;
+  var s = stageSize(), p = stagePoint(e);
+  var fromX = 2*Math.abs(p.x - s.w/2);
+  var fromY = 2*Math.abs(p.y - s.h/2) * ASPECT;
+  work.cropW = (fromX + fromY) / 2;
+  editorChanged(true);
+});
+cropHandle.addEventListener("pointerup", function(){ handleDrag = null; if(work) refreshWorkThumb(true); });
+cropHandle.addEventListener("pointercancel", function(){ handleDrag = null; });
+cropHandle.addEventListener("keydown", function(e){
+  if(!work) return;
+  var s = stageSize(), step = s.w*0.02;
+  if(e.key === "ArrowRight" || e.key === "ArrowUp"){ work.cropW += step; e.preventDefault(); editorChanged(true); }
+  if(e.key === "ArrowLeft" || e.key === "ArrowDown"){ work.cropW -= step; e.preventDefault(); editorChanged(true); }
+});
+
+/* ================= controls ================= */
+$("zoomSlider").addEventListener("input", function(){
+  if(!work) return;
+  var s = stageSize();
+  zoomAt({x:s.w/2, y:s.h/2}, minCoverScale(work, s.w, s.h) * (+this.value)/100);
+  editorChanged(true);
+});
+$("cropSlider").addEventListener("input", function(){
+  if(!work) return;
+  work.cropW = stageSize().w * (+this.value)/100;
+  editorChanged(true);
+});
+$("rotateBtn").addEventListener("click", function(){
+  if(!work) return;
+  work.rotation = (work.rotation + 90) % 360;
+  fitWork(); editorChanged(true); refreshWorkThumb(true);
+  setStatus("Photo rotated. Re-frame it, then tap “Add to film disc”.");
+});
+$("fitBtn").addEventListener("click", function(){
+  if(!work) return;
+  fitWork(); editorChanged(true); refreshWorkThumb(true);
+});
+$("addBtn").addEventListener("click", function(){
+  if(!work) return;
+  var doneSlot = work.slot;
+  commitWork(true);
+  // advance to the next unframed photo, else next empty frame, else stay
+  var next = -1, k, i;
+  for(k=1;k<=12;k++){ i=(doneSlot+k)%12; if(frames[i] && !frames[i].framed){ next=i; break; } }
+  if(next < 0) for(k=1;k<=12;k++){ i=(doneSlot+k)%12; if(!frames[i]){ next=i; break; } }
+  if(next < 0){
+    selected = doneSlot; loadWork(selected); renderAll();
+    setStatus("🎉 All 12 frames are framed! Download the print sheet below.");
+    return;
+  }
+  selected = next; loadWork(next); renderAll();
+  setStatus(frames[next]
+    ? "Frame " + (doneSlot+1) + " added to the disc ✓ Now frame " + (next+1) + "."
+    : "Frame " + (doneSlot+1) + " added to the disc ✓ Frame " + (next+1) + " is empty — add a photo above.");
+});
+$("removeBtn").addEventListener("click", function(){
+  if(!frames[selected]) return;
+  URL.revokeObjectURL(frames[selected].url);
+  frames[selected] = null; work = null; workNorm = null;
+  renderAll();
+  setStatus("Photo removed from frame " + (selected+1) + ".");
+});
+$("replaceBtn").addEventListener("click", function(){ $("replaceInput").click(); });
+$("replaceInput").addEventListener("change", function(){
+  var file = this.files && this.files[0]; this.value = "";
+  if(!file) return;
+  loadImageFile(file).then(function(loaded){
+    if(frames[selected]) URL.revokeObjectURL(frames[selected].url);
+    frames[selected] = makeFrame(loaded);
+    loadWork(selected); renderAll();
+    setStatus("New photo in frame " + (selected+1) + " — frame it, then tap “Add to film disc”.");
+  }).catch(function(){
+    setStatus("Couldn’t read that photo. If it’s HEIC, try exporting it as JPG first.");
+  });
+});
+
+/* upload wiring */
+$("pickBtn").addEventListener("click", function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change", function(){
+  if(this.files && this.files.length) addFiles(this.files);
+  this.value = "";
+});
+var dz = $("dropzone");
+["dragenter","dragover"].forEach(function(ev){
+  dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add("drag"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove("drag"); });
+});
+dz.addEventListener("drop", function(e){
+  if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+});
+document.addEventListener("dragover", function(e){ e.preventDefault(); });
+document.addEventListener("drop", function(e){ e.preventDefault(); });
+
+/* orientation toggle */
+function setFlipped(v){
+  flipped = v;
+  $("orientNormal").setAttribute("aria-pressed", String(!v));
+  $("orientFlipped").setAttribute("aria-pressed", String(v));
+  renderDisc();
+  setStatus(v ? "Orientation: flipped 180°. The disc preview shows the new layout."
+              : "Orientation: lens-flip (default). The disc preview shows the layout.");
+}
+$("orientNormal").addEventListener("click", function(){ setFlipped(false); });
+$("orientFlipped").addEventListener("click", function(){ setFlipped(true); });
+
+/* ================= modal ================= */
+var modalCallback = null;
+function showModal(title, body, okLabel, cancelLabel, cb){
+  $("modalTitle").textContent = title;
+  $("modalBody").textContent = body;
+  $("modalOk").textContent = okLabel;
+  $("modalCancel").textContent = cancelLabel;
+  modalCallback = cb;
+  $("modalBack").classList.add("open");
+  $("modalOk").focus();
+}
+function hideModal(){ $("modalBack").classList.remove("open"); modalCallback = null; }
+$("modalOk").addEventListener("click", function(){ var cb = modalCallback; hideModal(); if(cb) cb(); });
+$("modalCancel").addEventListener("click", hideModal);
+$("modalBack").addEventListener("click", function(e){ if(e.target === this) hideModal(); });
+
+$("clearBtn").addEventListener("click", function(){
+  if(!frames.some(Boolean)){ setStatus("The disc is already empty."); return; }
+  showModal("Clear all 12 frames?",
+    "Every photo and its framing will be removed from the disc. The photos themselves stay safe on your device.",
+    "Clear all", "Keep my disc", function(){
+      frames.forEach(function(fr){ if(fr) URL.revokeObjectURL(fr.url); });
+      frames = new Array(12).fill(null);
+      work = null; workNorm = null; selected = 0;
+      renderAll();
+      setStatus("Disc cleared. Add photos to start a new film.");
+    });
+});
+
+/* ================= export ================= */
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function sheetSVG(){
+  var thumbs = frames.map(function(fr){ return fr ? fr.thumb : null; });
+  var centers = [[38,62],[108,62],[178,62],[38,140],[108,140]];
+  var out = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="215.9mm" height="279.4mm" viewBox="0 0 215.9 279.4">',
+    '<rect x="0" y="0" width="215.9" height="279.4" fill="#fff"/>',
+    '<text x="14" y="12" font-family="sans-serif" font-size="7" font-weight="bold">LTSDM film discs</text>',
+    '<text x="14" y="18.5" font-family="sans-serif" font-size="3.6">Print at 100% / Actual size (turn “Fit to page” OFF) on transparency film.</text>',
+    '<text x="14" y="23.5" font-family="sans-serif" font-size="3.6">Check the 50 mm ruler below before cutting. Cut on the dashed 38.0 mm circle,</text>',
+    '<text x="14" y="28.5" font-family="sans-serif" font-size="3.6">punch the centre hole, align frame 1 (white triangle) opposite the carousel marker.</text>',
+    '<text x="14" y="33.5" font-family="sans-serif" font-size="3.6">Mount holes are NOT printed (not yet measured) — mark the nubs from the carousel, then punch.</text>',
+    '<text x="14" y="38.5" font-family="sans-serif" font-size="3.6">Orientation: ' +
+      (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)") +
+      '. Empty frames are clear. Numbering is clockwise from the printed side.</text>'];
+  centers.forEach(function(c){ out.push(discGroup(c[0], c[1], { thumbs: thumbs })); });
+  // notes beside the two-disc row
+  var notes = ["Five identical discs —","spares in case a cut","goes wrong.",
+               "","Keep faces and text","inside each little","frame; the black disc","masks everything else."];
+  notes.forEach(function(line, i){
+    if(line) out.push('<text x="150" y="'+(118 + i*5.4)+'" font-family="sans-serif" font-size="3.8">'+esc(line)+'</text>');
+  });
+  // 50 mm calibration ruler
+  var rx = 14, ry = 196;
+  out.push('<text x="'+rx+'" y="'+(ry-5)+'" font-family="sans-serif" font-size="3.8" font-weight="bold">Calibration ruler — this line must measure exactly 50 mm</text>');
+  out.push('<line x1="'+rx+'" y1="'+ry+'" x2="'+(rx+50)+'" y2="'+ry+'" stroke="#000" stroke-width="0.35"/>');
+  for(var mm=0; mm<=50; mm+=5){
+    var tall = mm % 10 === 0;
+    out.push('<line x1="'+(rx+mm)+'" y1="'+ry+'" x2="'+(rx+mm)+'" y2="'+(ry+(tall?4:2.2))+'" stroke="#000" stroke-width="0.3"/>');
+    if(tall) out.push('<text x="'+(rx+mm)+'" y="'+(ry+8.5)+'" font-family="sans-serif" font-size="3.2" text-anchor="middle">'+mm+'</text>');
+  }
+  out.push('<text x="14" y="226" font-family="sans-serif" font-size="3.6">Disc Ø38.0 mm · 12 frames 4.2 × 3.5 mm at 30° · frame centre radius 15.0 mm · centre hole Ø9.5 mm.</text>');
+  out.push('</svg>');
+  return out.join("\n");
+}
+function singleDiscSVG(){
+  var thumbs = frames.map(function(fr){ return fr ? fr.thumb : null; });
+  return ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="52mm" height="70mm" viewBox="0 0 52 70">',
+    '<rect x="0" y="0" width="52" height="70" fill="#fff"/>',
+    discGroup(26, 26, { thumbs: thumbs }),
+    '<text x="26" y="52" font-family="sans-serif" font-size="2.6" text-anchor="middle">Print at 100% / Actual size.</text>',
+    '<text x="26" y="56" font-family="sans-serif" font-size="2.6" text-anchor="middle">Cut on the dashed 38.0 mm circle.</text>',
+    '<text x="26" y="60" font-family="sans-serif" font-size="2.6" text-anchor="middle">Frame 1 triangle opposite the carousel marker.</text>',
+    '<text x="26" y="64" font-family="sans-serif" font-size="2.6" text-anchor="middle">Mount holes not printed — mark from carousel.</text>',
+    '<text x="26" y="68" font-family="sans-serif" font-size="2.6" text-anchor="middle">Orientation: '+
+      (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)")+'</text>',
+    '</svg>'].join("\n");
+}
+function download(name, text){
+  var blob = new Blob([text], { type: "image/svg+xml" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+function exportWithWarning(kind){
+  commitWork(false); renderAll();
+  var filled = frames.filter(Boolean).length;
+  var go = function(){
+    if(kind === "sheet") download("ltsdm-film-sheet.svg", sheetSVG());
+    else download("ltsdm-film-disc.svg", singleDiscSVG());
+    setStatus("Downloaded! Print at 100% / Actual size and check the ruler before cutting.");
+  };
+  if(filled < 12){
+    showModal("Only " + filled + " of 12 frames are filled",
+      "The empty frames will print as clear, unprinted holes in the black disc. " +
+      "You can download anyway — handy for a test disc — or go back and add more photos.",
+      "Download anyway", "Keep framing", go);
+  } else go();
+}
+$("exportSheetBtn").addEventListener("click", function(){ exportWithWarning("sheet"); });
+$("exportDiscBtn").addEventListener("click", function(){ exportWithWarning("disc"); });
+
+/* ================= resize + init ================= */
+var lastStageW = 0;
+new ResizeObserver(function(){
+  var w = stage.clientWidth;
+  if(work && workNorm && Math.abs(w - lastStageW) > 1) applyNorm(workNorm);
+  lastStageW = w;
+  drawStage(); syncControls();
+}).observe(stage);
+
+renderAll();
+setStatus("Add up to 12 photos to get started.");
+</script>
+</body>
+</html>

@@ -1,1 +1,51 @@
-# LTSDM_filmmaker
+# LTSDM Filmmaker
+
+Make a custom film disc for a Little Tikes Story Dream Machine cartridge
+from your own photos.
+
+**Use it:** https://mtkimmins.github.io/LTSDM_filmmaker/
+
+## How it works
+
+1. Upload one or many photos. Everything is processed locally in your
+   browser — photos are never uploaded anywhere.
+2. Frame each photo in the fixed 6:5 crop window (the film frame's exact
+   aspect ratio). The parts that will be cut off are shaded dark. Drag the
+   photo, zoom, or resize the crop window to get exactly the framing you
+   want.
+3. Add it to the film disc. Repeat for all 12 frames.
+4. Download the print sheet (5 discs on US Letter) or a single-disc SVG,
+   print it at 100% / Actual size on transparency film, and cut out a disc
+   (Ø38.0 mm, Ø9.5 mm centre hole).
+
+## Film geometry
+
+From measurements of an official cartridge
+([LTSDM_hack](https://github.com/mtkimmins/LTSDM_hack)): disc Ø38.0 mm,
+12 frames at 30° apart, each frame 4.2 mm radial × 3.5 mm tangential,
+frame centre radius 15.0 mm, outer edge 1.9 mm from the disc edge.
+
+Each photo is placed into its frame as an SVG `<image>` with 0.3 mm bleed
+on every side, rotated into its slot, and masked by the black disc drawn
+over the top with the frame holes knocked out.
+
+## Notes
+
+- Frame 1 is marked with a white triangle; align it opposite the
+  carousel's black marker.
+- Mount holes are not printed — their positions are not yet measured.
+  Align the frames to the carousel windows, mark the nub positions from
+  the carousel, then punch.
+- Image orientation on the disc assumes the projector lens inverts the
+  image back upright. If a test disc projects upside-down, use the
+  orientation flip toggle in the app.
+
+## Development
+
+The whole app is a single self-contained `index.html` (no build step).
+Pushes to `main` deploy to GitHub Pages via
+`.github/workflows/pages.yml`.
+
+Part of the LTSDM custom cartridge project:
+[LTSDM_hack](https://github.com/mtkimmins/LTSDM_hack) ·
+[LTSDM-modder](https://github.com/mtkimmins/LTSDM-modder)
