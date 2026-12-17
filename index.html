@@ -245,8 +245,8 @@
           Frames, guides and photos all mirror together, so seating and projection
           are unchanged.</p>
         <div class="seg" role="group" aria-label="Printed side">
-          <button type="button" id="sideOutward" aria-pressed="true">Printed side outward</button>
-          <button type="button" id="sideCarousel" aria-pressed="false">Toward carousel (mirrored)</button>
+          <button type="button" id="sideOutward" aria-pressed="false">Printed side outward</button>
+          <button type="button" id="sideCarousel" aria-pressed="true">Toward carousel (mirrored, default)</button>
         </div>
         <div style="display:grid;gap:10px;margin-top:16px">
           <button class="btn primary big" id="exportSheetBtn" type="button">Download 5-disc sheet (Letter SVG)</button>
@@ -260,7 +260,7 @@
           <li id="mountNote">White circles <strong>P1–P3 are Ø6.35 mm (1/4 in) punch guides</strong> for the printed easy-mount carousel.
               Punch each on its centre dot with a standard hole punch.
               The pattern fits one way only.</li>
-          <li id="sideNote">Seat the disc printed side outward, as printed.</li>
+          <li id="sideNote">Mirrored print (default): seat the disc printed side toward the carousel, blank side out. Text on the disc reads correctly through the film.</li>
           <li>Empty frames print as clear, unprinted holes in the black disc.</li>
         </ul>
       </section>
@@ -294,7 +294,7 @@ var frames = new Array(12).fill(null); // {name,url,img,rotation,state,thumb,fra
 var selected = 0;
 var flipped = false;                   // orientation toggle: theta+90 vs theta-90
 var mount = "easy";                // "official" A-E nubs | "easy" P1-P3 pegs
-var mirrored = false;              // print whole disc horizontally flipped,
+var mirrored = true;              // print whole disc horizontally flipped,
                                    // printed side toward carousel (scratch protection)
 var work = null; // {slot,frame,rotation,cropW,scale,imgX,imgY,dirty,edited,thumb}
 var workNorm = null; // normalized snapshot so stage resizes preserve the crop

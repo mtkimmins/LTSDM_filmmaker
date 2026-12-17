@@ -45,7 +45,8 @@ over the top with the frame holes knocked out.
   three Ø6.35 mm guides at r = 8.7 mm, +45°/+135°/+255° clockwise from
   frame 1 (spacings 90/120/150, seats one way only), punchable with a
   standard hole punch. Preview and both exports follow the toggle.
-- Printed-side toggle (2026-12-17): "Toward carousel (mirrored)"
+- Printed-side toggle (2026-12-17, mirrored is the default):
+  "Toward carousel (mirrored)"
   prints the whole disc horizontally flipped — frames, guides and
   photos mirror together — so the disc seats printed-side-down
   against the carousel with the blank side exposed, protecting the
