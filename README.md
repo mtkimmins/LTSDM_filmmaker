@@ -42,7 +42,7 @@ over the top with the frame holes knocked out.
   not yet fit-tested.
 - Mounting toggle (hybrid, 2026-12-17): "Official carousel (A–E)" as
   above, or "Easy-mount (P1–P3)" for the printed easy-mount carousel —
-  three Ø6.35 mm guides at r = 8.7 mm, +15°/+105°/+225° clockwise from
+  three Ø6.35 mm guides at r = 8.7 mm, +45°/+135°/+255° clockwise from
   frame 1 (spacings 90/120/150, seats one way only), punchable with a
   standard hole punch. Preview and both exports follow the toggle.
 - Image orientation on the disc assumes the projector lens inverts the

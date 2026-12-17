@@ -236,8 +236,8 @@
           A–E nub holes. “Easy-mount” is for the printed easy-mount carousel: three big
           P1–P3 holes a standard hole punch can make.</p>
         <div class="seg" role="group" aria-label="Carousel mounting">
-          <button type="button" id="mountOfficial" aria-pressed="true">Official carousel (A–E)</button>
-          <button type="button" id="mountEasy" aria-pressed="false">Easy-mount (P1–P3)</button>
+          <button type="button" id="mountOfficial" aria-pressed="false">Official carousel (A–E)</button>
+          <button type="button" id="mountEasy" aria-pressed="true">Easy-mount (P1–P3)</button>
         </div>
         <div style="display:grid;gap:10px;margin-top:16px">
           <button class="btn primary big" id="exportSheetBtn" type="button">Download 5-disc sheet (Letter SVG)</button>
@@ -248,9 +248,9 @@
               Check the 50&nbsp;mm ruler on the sheet with a real ruler before cutting.</li>
           <li>Cut each disc out on the dashed 38&nbsp;mm circle; punch the centre hole.</li>
           <li>Align frame 1 (white triangle) opposite the carousel’s black marker.</li>
-          <li id="mountNote">White circles <strong>A–E are nub punch guides</strong> (Ø2.1 small / Ø2.4 big = measured nub + 0.2 mm).
-              Punch on each centre dot; if a hole binds, enlarge only that hole.
-              The pattern fits the carousel one way only.</li>
+          <li id="mountNote">White circles <strong>P1–P3 are Ø6.35 mm (1/4 in) punch guides</strong> for the printed easy-mount carousel.
+              Punch each on its centre dot with a standard hole punch.
+              The pattern fits one way only.</li>
           <li>Empty frames print as clear, unprinted holes in the black disc.</li>
         </ul>
       </section>
@@ -283,7 +283,7 @@ var ASPECT = FRAME_W / FRAME_H;     // 1.2
 var frames = new Array(12).fill(null); // {name,url,img,rotation,state,thumb,framed,_eff,_effRot}
 var selected = 0;
 var flipped = false;                   // orientation toggle: theta+90 vs theta-90
-var mount = "official";                // "official" A-E nubs | "easy" P1-P3 pegs
+var mount = "easy";                // "official" A-E nubs | "easy" P1-P3 pegs
 var work = null; // {slot,frame,rotation,cropW,scale,imgX,imgY,dirty,edited,thumb}
 var workNorm = null; // normalized snapshot so stage resizes preserve the crop
 
@@ -512,7 +512,7 @@ function discGroup(cx, cy, opts){
   // (hybrid decision 2026-12-17; Ø6.35 = standard 1/4 in hole punch,
   // spacings 90/120/150 so the disc seats one way only).
   (mount === "easy"
-    ? [["P1",15,6.35],["P2",105,6.35],["P3",225,6.35]]
+    ? [["P1",45,6.35],["P2",135,6.35],["P3",255,6.35]]
     : [["A",30,2.1],["B",-20,2.1],["C",105,2.1],["D",-95,2.4],["E",165,2.4]])
   .forEach(function(n){
     var a = n[1]*Math.PI/180;
