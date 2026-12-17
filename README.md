@@ -40,8 +40,11 @@ over the top with the frame holes knocked out.
   −20°, C small +105°, D big −95°, E big +165°. Guides are
   (small Ø2.1, big Ø2.4 = measured nub + 0.2 mm) with centre dots;
   not yet fit-tested.
-  Align the frames to the carousel windows, mark the nub positions from
-  the carousel, then punch.
+- Mounting toggle (hybrid, 2026-12-17): "Official carousel (A–E)" as
+  above, or "Easy-mount (P1–P3)" for the printed easy-mount carousel —
+  three Ø6.35 mm guides at r = 8.7 mm, +15°/+105°/+225° clockwise from
+  frame 1 (spacings 90/120/150, seats one way only), punchable with a
+  standard hole punch. Preview and both exports follow the toggle.
 - Image orientation on the disc assumes the projector lens inverts the
   image back upright. If a test disc projects upside-down, use the
   orientation flip toggle in the app.

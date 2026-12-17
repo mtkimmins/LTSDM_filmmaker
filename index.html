@@ -232,6 +232,13 @@
           <button type="button" id="orientNormal" aria-pressed="true">Lens-flip (default)</button>
           <button type="button" id="orientFlipped" aria-pressed="false">Flipped 180°</button>
         </div>
+        <p class="notes">Which carousel will the film sit on? “Official” punches the five small
+          A–E nub holes. “Easy-mount” is for the printed easy-mount carousel: three big
+          P1–P3 holes a standard hole punch can make.</p>
+        <div class="seg" role="group" aria-label="Carousel mounting">
+          <button type="button" id="mountOfficial" aria-pressed="true">Official carousel (A–E)</button>
+          <button type="button" id="mountEasy" aria-pressed="false">Easy-mount (P1–P3)</button>
+        </div>
         <div style="display:grid;gap:10px;margin-top:16px">
           <button class="btn primary big" id="exportSheetBtn" type="button">Download 5-disc sheet (Letter SVG)</button>
           <button class="btn big" id="exportDiscBtn" type="button">Download single disc (SVG)</button>
@@ -241,7 +248,7 @@
               Check the 50&nbsp;mm ruler on the sheet with a real ruler before cutting.</li>
           <li>Cut each disc out on the dashed 38&nbsp;mm circle; punch the centre hole.</li>
           <li>Align frame 1 (white triangle) opposite the carousel’s black marker.</li>
-          <li>White circles <strong>A–E are nub punch guides</strong> (Ø2.1 small / Ø2.4 big = measured nub + 0.2 mm).
+          <li id="mountNote">White circles <strong>A–E are nub punch guides</strong> (Ø2.1 small / Ø2.4 big = measured nub + 0.2 mm).
               Punch on each centre dot; if a hole binds, enlarge only that hole.
               The pattern fits the carousel one way only.</li>
           <li>Empty frames print as clear, unprinted holes in the black disc.</li>
@@ -276,6 +283,7 @@ var ASPECT = FRAME_W / FRAME_H;     // 1.2
 var frames = new Array(12).fill(null); // {name,url,img,rotation,state,thumb,framed,_eff,_effRot}
 var selected = 0;
 var flipped = false;                   // orientation toggle: theta+90 vs theta-90
+var mount = "official";                // "official" A-E nubs | "easy" P1-P3 pegs
 var work = null; // {slot,frame,rotation,cropW,scale,imgX,imgY,dirty,edited,thumb}
 var workNorm = null; // normalized snapshot so stage resizes preserve the crop
 
@@ -498,24 +506,39 @@ function discGroup(cx, cy, opts){
   // frame-1 triangle in the outer margin
   out.push('<polygon points="'+cx+','+f3(cy-17.35)+' '+f3(cx-1.05)+','+f3(cy-18.75)+' '+
            f3(cx+1.05)+','+f3(cy-18.75)+'" fill="#fff"/>');
-  // nub punch guides A-E: r 8.7 mm, angles clockwise from frame 1
-  // (photo-estimated 2026-12-15, phase confirmed; guide = measured nub + 0.2)
-  [["A",30,2.1],["B",-20,2.1],["C",105,2.1],["D",-95,2.4],["E",165,2.4]]
+  // punch guides: r 8.7 mm, angles clockwise from frame 1.
+  // official A-E (photo-estimated 2026-12-15, phase confirmed; guide =
+  // measured nub + 0.2); easy P1-P3 for the printed easy-mount carousel
+  // (hybrid decision 2026-12-17; Ø6.35 = standard 1/4 in hole punch,
+  // spacings 90/120/150 so the disc seats one way only).
+  (mount === "easy"
+    ? [["P1",15,6.35],["P2",105,6.35],["P3",225,6.35]]
+    : [["A",30,2.1],["B",-20,2.1],["C",105,2.1],["D",-95,2.4],["E",165,2.4]])
   .forEach(function(n){
     var a = n[1]*Math.PI/180;
     var x = cx + 8.7*Math.sin(a), y = cy - 8.7*Math.cos(a);
     out.push('<circle cx="'+f3(x)+'" cy="'+f3(y)+'" r="'+(n[2]/2)+'" fill="#fff"/>');
     out.push('<circle cx="'+f3(x)+'" cy="'+f3(y)+'" r="0.18" fill="#000"/>');
     if(!opts.preview){
-      out.push('<text x="'+f3(x)+'" y="'+f3(y-n[2]/2-0.7)+'" font-family="sans-serif" '+
-        'font-size="1.5" fill="#fff" text-anchor="middle">'+n[0]+'</text>');
+      if(n[2] > 4){
+        out.push('<text x="'+f3(x)+'" y="'+f3(y+1.9)+'" font-family="sans-serif" '+
+          'font-size="1.7" fill="#000" text-anchor="middle">'+n[0]+'</text>');
+      } else {
+        out.push('<text x="'+f3(x)+'" y="'+f3(y-n[2]/2-0.7)+'" font-family="sans-serif" '+
+          'font-size="1.5" fill="#fff" text-anchor="middle">'+n[0]+'</text>');
+      }
     }
   });
   if(!opts.preview){
-    out.push('<text x="'+cx+'" y="'+f3(cy-6.4)+'" font-family="sans-serif" font-size="1.7" '+
-      'font-weight="bold" fill="#fff" text-anchor="middle">LTSDM TEST</text>');
-    out.push('<text x="'+cx+'" y="'+f3(cy+8.2)+'" font-family="sans-serif" font-size="1.7" '+
-      'font-weight="bold" fill="#fff" text-anchor="middle">PRINTED SIDE</text>');
+    if(mount === "easy"){
+      out.push('<text x="'+cx+'" y="'+f3(cy+12.2)+'" font-family="sans-serif" font-size="1.7" '+
+        'font-weight="bold" fill="#fff" text-anchor="middle">EASY-MOUNT</text>');
+    } else {
+      out.push('<text x="'+cx+'" y="'+f3(cy-6.4)+'" font-family="sans-serif" font-size="1.7" '+
+        'font-weight="bold" fill="#fff" text-anchor="middle">LTSDM TEST</text>');
+      out.push('<text x="'+cx+'" y="'+f3(cy+8.2)+'" font-family="sans-serif" font-size="1.7" '+
+        'font-weight="bold" fill="#fff" text-anchor="middle">PRINTED SIDE</text>');
+    }
     // registration ticks
     [[0,-1],[0,1],[-1,0],[1,0]].forEach(function(v){
       out.push('<line x1="'+f3(cx+v[0]*20)+'" y1="'+f3(cy+v[1]*20)+'" x2="'+f3(cx+v[0]*21.6)+
@@ -838,6 +861,22 @@ function setFlipped(v){
 $("orientNormal").addEventListener("click", function(){ setFlipped(false); });
 $("orientFlipped").addEventListener("click", function(){ setFlipped(true); });
 
+/* mounting toggle */
+function setMount(v){
+  mount = v;
+  $("mountOfficial").setAttribute("aria-pressed", String(v === "official"));
+  $("mountEasy").setAttribute("aria-pressed", String(v === "easy"));
+  $("mountNote").innerHTML = v === "easy"
+    ? "White circles <strong>P1–P3 are Ø6.35 mm (1/4 in) punch guides</strong> for the printed easy-mount carousel. Punch each on its centre dot with a standard hole punch. The pattern fits one way only."
+    : "White circles <strong>A–E are nub punch guides</strong> (Ø2.1 small / Ø2.4 big = measured nub + 0.2 mm). Punch on each centre dot; if a hole binds, enlarge only that hole. The pattern fits the carousel one way only.";
+  renderDisc();
+  setStatus(v === "easy"
+    ? "Mounting: easy-mount P1–P3 guides for the printed carousel."
+    : "Mounting: official A–E nub guides.");
+}
+$("mountOfficial").addEventListener("click", function(){ setMount("official"); });
+$("mountEasy").addEventListener("click", function(){ setMount("easy"); });
+
 /* ================= modal ================= */
 var modalCallback = null;
 function showModal(title, body, okLabel, cancelLabel, cb){
@@ -879,7 +918,10 @@ function sheetSVG(){
     '<text x="14" y="18.5" font-family="sans-serif" font-size="3.6">Print at 100% / Actual size (turn “Fit to page” OFF) on transparency film.</text>',
     '<text x="14" y="23.5" font-family="sans-serif" font-size="3.6">Check the 50 mm ruler below before cutting. Cut on the dashed 38.0 mm circle,</text>',
     '<text x="14" y="28.5" font-family="sans-serif" font-size="3.6">punch the centre hole, align frame 1 (white triangle) opposite the carousel marker.</text>',
-    '<text x="14" y="33.5" font-family="sans-serif" font-size="3.6">White circles A-E are nub punch guides (r 8.7 mm; small 2.1, big 2.4) — punch on each centre dot.</text>',
+    '<text x="14" y="33.5" font-family="sans-serif" font-size="3.6">' +
+      (mount === "easy"
+        ? "EASY-MOUNT: white circles P1-P3 are 6.35 mm punch guides (r 8.7 mm) — standard hole punch, on each centre dot."
+        : "White circles A-E are nub punch guides (r 8.7 mm; small 2.1, big 2.4) — punch on each centre dot.") + '</text>',
     '<text x="14" y="38.5" font-family="sans-serif" font-size="3.6">Orientation: ' +
       (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)") +
       '. Empty frames are clear. Numbering is clockwise from the printed side.</text>'];
@@ -912,7 +954,9 @@ function singleDiscSVG(){
     '<text x="26" y="52" font-family="sans-serif" font-size="2.6" text-anchor="middle">Print at 100% / Actual size.</text>',
     '<text x="26" y="56" font-family="sans-serif" font-size="2.6" text-anchor="middle">Cut on the dashed 38.0 mm circle.</text>',
     '<text x="26" y="60" font-family="sans-serif" font-size="2.6" text-anchor="middle">Frame 1 triangle opposite the carousel marker.</text>',
-    '<text x="26" y="64" font-family="sans-serif" font-size="2.6" text-anchor="middle">Punch nub guides A-E on their centre dots.</text>',
+    '<text x="26" y="64" font-family="sans-serif" font-size="2.6" text-anchor="middle">' +
+      (mount === "easy" ? "Punch P1-P3 (6.35 mm) on their centre dots."
+                        : "Punch nub guides A-E on their centre dots.") + '</text>',
     '<text x="26" y="68" font-family="sans-serif" font-size="2.6" text-anchor="middle">Orientation: '+
       (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)")+'</text>',
     '</svg>'].join("\n");
