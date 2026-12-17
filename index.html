@@ -239,6 +239,15 @@
           <button type="button" id="mountOfficial" aria-pressed="false">Official carousel (A–E)</button>
           <button type="button" id="mountEasy" aria-pressed="true">Easy-mount (P1–P3)</button>
         </div>
+        <p class="notes">Which side should the ink face? “Toward carousel” prints the whole
+          disc horizontally flipped, so you seat it printed-side-down against the carousel
+          and the blank side faces out — scratches hit blank film, not your photos.
+          Frames, guides and photos all mirror together, so seating and projection
+          are unchanged.</p>
+        <div class="seg" role="group" aria-label="Printed side">
+          <button type="button" id="sideOutward" aria-pressed="true">Printed side outward</button>
+          <button type="button" id="sideCarousel" aria-pressed="false">Toward carousel (mirrored)</button>
+        </div>
         <div style="display:grid;gap:10px;margin-top:16px">
           <button class="btn primary big" id="exportSheetBtn" type="button">Download 5-disc sheet (Letter SVG)</button>
           <button class="btn big" id="exportDiscBtn" type="button">Download single disc (SVG)</button>
@@ -251,6 +260,7 @@
           <li id="mountNote">White circles <strong>P1–P3 are Ø6.35 mm (1/4 in) punch guides</strong> for the printed easy-mount carousel.
               Punch each on its centre dot with a standard hole punch.
               The pattern fits one way only.</li>
+          <li id="sideNote">Seat the disc printed side outward, as printed.</li>
           <li>Empty frames print as clear, unprinted holes in the black disc.</li>
         </ul>
       </section>
@@ -284,6 +294,8 @@ var frames = new Array(12).fill(null); // {name,url,img,rotation,state,thumb,fra
 var selected = 0;
 var flipped = false;                   // orientation toggle: theta+90 vs theta-90
 var mount = "easy";                // "official" A-E nubs | "easy" P1-P3 pegs
+var mirrored = false;              // print whole disc horizontally flipped,
+                                   // printed side toward carousel (scratch protection)
 var work = null; // {slot,frame,rotation,cropW,scale,imgX,imgY,dirty,edited,thumb}
 var workNorm = null; // normalized snapshot so stage resizes preserve the crop
 
@@ -549,7 +561,13 @@ function discGroup(cx, cy, opts){
     'stroke-width="0.25" stroke-dasharray="1 1"/>');
   out.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+DISC_R+'" fill="none" stroke="#888" '+
     'stroke-width="0.25" stroke-dasharray="1.5 1.5"/>');
-  return out.join("\n");
+  var body = out.join("\n");
+  // Mirrored print: flip the whole disc about its vertical centreline.
+  // Seated printed-side-down, the ink pattern lands exactly where the
+  // unmirrored print would put it, so guides/frames/projection agree.
+  return mirrored
+    ? '<g transform="translate('+f3(2*cx)+' 0) scale(-1 1)">\n' + body + '\n</g>'
+    : body;
 }
 function currentThumbs(){
   return frames.map(function(fr, i){
@@ -562,7 +580,8 @@ function renderDisc(){
   parts.push(discGroup(0, 0, { preview:true, thumbs: currentThumbs() }));
   for(var i=0;i<12;i++){
     var c = frameCenter(0, 0, i), t = i*30*Math.PI/180;
-    var nx = 21.8*Math.sin(t), ny = -21.8*Math.cos(t);
+    if(mirrored) c = { x: -c.x, y: c.y, deg: c.deg };
+    var nx = (mirrored ? -1 : 1) * 21.8*Math.sin(t), ny = -21.8*Math.cos(t);
     if(i === selected){
       parts.push('<circle cx="'+f3(c.x)+'" cy="'+f3(c.y)+'" r="3.6" fill="none" '+
         'stroke="#f2a81d" stroke-width="0.55"/>');
@@ -877,6 +896,22 @@ function setMount(v){
 $("mountOfficial").addEventListener("click", function(){ setMount("official"); });
 $("mountEasy").addEventListener("click", function(){ setMount("easy"); });
 
+/* printed-side toggle */
+function setMirrored(v){
+  mirrored = v;
+  $("sideOutward").setAttribute("aria-pressed", String(!v));
+  $("sideCarousel").setAttribute("aria-pressed", String(v));
+  $("sideNote").textContent = v
+    ? "Mirrored print: seat the disc printed side toward the carousel, blank side out. Text on the disc reads correctly through the film."
+    : "Seat the disc printed side outward, as printed.";
+  renderDisc();
+  setStatus(v
+    ? "Printed side toward carousel: the disc prints horizontally flipped."
+    : "Printed side outward: the disc prints as shown.");
+}
+$("sideOutward").addEventListener("click", function(){ setMirrored(false); });
+$("sideCarousel").addEventListener("click", function(){ setMirrored(true); });
+
 /* ================= modal ================= */
 var modalCallback = null;
 function showModal(title, body, okLabel, cancelLabel, cb){
@@ -924,7 +959,9 @@ function sheetSVG(){
         : "White circles A-E are nub punch guides (r 8.7 mm; small 2.1, big 2.4) — punch on each centre dot.") + '</text>',
     '<text x="14" y="38.5" font-family="sans-serif" font-size="3.6">Orientation: ' +
       (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)") +
-      '. Empty frames are clear. Numbering is clockwise from the printed side.</text>'];
+      '. Empty frames are clear.' +
+      (mirrored ? ' MIRRORED print: seat printed side toward the carousel, blank side out.'
+                : ' Numbering is clockwise from the printed side.') + '</text>'];
   centers.forEach(function(c){ out.push(discGroup(c[0], c[1], { thumbs: thumbs })); });
   // notes beside the two-disc row
   var notes = ["Five identical discs —","spares in case a cut","goes wrong.",
@@ -958,7 +995,8 @@ function singleDiscSVG(){
       (mount === "easy" ? "Punch P1-P3 (6.35 mm) on their centre dots."
                         : "Punch nub guides A-E on their centre dots.") + '</text>',
     '<text x="26" y="68" font-family="sans-serif" font-size="2.6" text-anchor="middle">Orientation: '+
-      (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)")+'</text>',
+      (flipped ? "flipped 180 degrees" : "lens-flip (default, unverified)")+
+      (mirrored ? " · MIRRORED, printed side to carousel" : "")+'</text>',
     '</svg>'].join("\n");
 }
 function download(name, text){
