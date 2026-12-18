@@ -101,6 +101,9 @@
     padding:0;overflow:hidden;aspect-ratio:6/5;min-height:44px}
   .slot.selected{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber-soft)}
   .slot.filled{touch-action:none;cursor:grab}
+  /* whole thumbnail is the drag handle: children (photo, number, dot)
+     must not intercept the pointer or start a native image drag */
+  .slot *{pointer-events:none;-webkit-user-drag:none;user-select:none}
   .slot.dragging{opacity:.45;cursor:grabbing}
   .slot.drop-target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
   .footer-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -626,7 +629,7 @@ function renderSlots(){
     var fr = frames[i];
     html += '<button type="button" class="slot'+(fr?" filled":" empty")+(i===selected?" selected":"")+
       '" data-slot="'+i+'" aria-label="Frame '+(i+1)+(fr?": "+fr.name.replace(/"/g,""):" (empty)")+'">';
-    if(fr && thumbs[i]) html += '<span class="thumb-clip"><img alt="" src="'+thumbs[i]+'"></span>';
+    if(fr && thumbs[i]) html += '<span class="thumb-clip"><img alt="" draggable="false" src="'+thumbs[i]+'"></span>';
     html += '<span class="num">'+(i+1)+'</span>';
     if(fr && !fr.framed && !(work && work.slot===i && work.edited)) html += '<span class="dot" title="Not framed yet"></span>';
     html += '</button>';
