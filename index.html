@@ -1052,12 +1052,36 @@ function downloadPNG(){
     g.drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(url);
     c.toBlob(function(blob){
+      // Insert a pHYs chunk (300 dpi) after IHDR so printers treat the
+      // PNG as Letter-size at 100% instead of guessing from pixels.
+      blob.arrayBuffer().then(function(buf){
+        var bytes = new Uint8Array(buf);
+        var phys = new Uint8Array(21);
+        var dv = new DataView(phys.buffer);
+        dv.setUint32(0, 9);
+        phys.set([0x70,0x48,0x59,0x73], 4);            // "pHYs"
+        dv.setUint32(8, 11811); dv.setUint32(12, 11811); // px per metre = 300 dpi
+        phys[16] = 1;
+        var crc = 0xFFFFFFFF;
+        for(var i=4;i<17;i++){
+          crc ^= phys[i];
+          for(var k=0;k<8;k++) crc = (crc>>>1) ^ (0xEDB88320 & -(crc&1));
+        }
+        dv.setUint32(17, (crc ^ 0xFFFFFFFF) >>> 0);
+        var out = new Uint8Array(bytes.length + 21);
+        out.set(bytes.subarray(0, 33), 0);              // signature + IHDR
+        out.set(phys, 33);
+        out.set(bytes.subarray(33), 54);
+        saveBlob(new Blob([out], { type: "image/png" }));
+      }, function(){ saveBlob(blob); });
+      function saveBlob(b){
       var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(b);
       a.download = "ltsdm-film-sheet.png";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
       setStatus("PNG downloaded! Print at 100% / Actual size and check the ruler before cutting.");
+      }
     }, "image/png");
   };
   img.onerror = function(){
