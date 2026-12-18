@@ -100,6 +100,11 @@
   .slot{position:relative;border:2.5px solid var(--line);border-radius:12px;background:var(--panel2);
     padding:0;overflow:hidden;aspect-ratio:6/5;min-height:44px}
   .slot.selected{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber-soft)}
+  .slot.filled{touch-action:none;cursor:grab}
+  .slot.dragging{opacity:.45;cursor:grabbing}
+  .slot.drop-target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+  .footer-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .footer-links a{flex:1;text-align:center;text-decoration:none}
   .slot .thumb-clip{position:absolute;inset:0;overflow:hidden}
   .slot .thumb-clip img{position:absolute;width:114.29%;height:117.14%;left:-7.145%;top:-8.57%;object-fit:cover}
   .slot .num{position:absolute;left:5px;top:3px;font-weight:900;font-size:.85rem;
@@ -213,7 +218,7 @@
           <span id="progressText">0 of 12 frames filled</span>
           <div class="bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
         </div>
-        <p class="hint">Tap a frame on the disc or in the strip to frame that photo.
+        <p class="hint">Tap a frame on the disc or in the strip to frame that photo. Drag thumbnails in the strip to rearrange the sequence.
           An amber dot means the photo is placed but you haven’t framed it yet.
           Frame 1 is at the top (white triangle) and numbering runs clockwise from the printed side.</p>
         <div class="row" style="margin-top:12px">
@@ -265,6 +270,10 @@
           <li id="sideNote">Mirrored print (default): seat the disc printed side toward the carousel, blank side out. Text on the disc reads correctly through the film.</li>
           <li>Empty frames print as clear, unprinted holes in the black disc.</li>
         </ul>
+        <div class="footer-links">
+          <a class="btn" href="https://github.com/mtkimmins/LTSDM_filmmaker" target="_blank" rel="noopener">GitHub repo</a>
+          <a class="btn" id="bugBtn" href="https://docs.google.com/forms/d/e/1FAIpQLScvv94ex5xm6zr_Z8tzJDoyYgvCsrB4t4Sn9iDDUEu9pznHWQ/viewform" target="_blank" rel="noopener">Report a bug</a>
+        </div>
       </section>
     </div>
   </div>
@@ -615,7 +624,7 @@ function renderSlots(){
   var thumbs = currentThumbs(), html = "";
   for(var i=0;i<12;i++){
     var fr = frames[i];
-    html += '<button type="button" class="slot'+(fr?"":" empty")+(i===selected?" selected":"")+
+    html += '<button type="button" class="slot'+(fr?" filled":" empty")+(i===selected?" selected":"")+
       '" data-slot="'+i+'" aria-label="Frame '+(i+1)+(fr?": "+fr.name.replace(/"/g,""):" (empty)")+'">';
     if(fr && thumbs[i]) html += '<span class="thumb-clip"><img alt="" src="'+thumbs[i]+'"></span>';
     html += '<span class="num">'+(i+1)+'</span>';
@@ -624,7 +633,11 @@ function renderSlots(){
   }
   $("slots").innerHTML = html;
   Array.prototype.forEach.call($("slots").querySelectorAll(".slot"), function(el){
-    el.addEventListener("click", function(){ selectSlot(+el.getAttribute("data-slot")); });
+    el.addEventListener("click", function(){
+      if(suppressSlotClick){ suppressSlotClick = false; return; }
+      selectSlot(+el.getAttribute("data-slot"));
+    });
+    el.addEventListener("pointerdown", function(e){ startSlotDrag(e, el); });
   });
   var filled = frames.filter(Boolean).length;
   var framed = frames.filter(function(f){ return f && f.framed; }).length;
@@ -633,6 +646,51 @@ function renderSlots(){
   $("progressFill").style.width = (filled/12*100) + "%";
 }
 function renderAll(){ drawStage(); syncControls(); renderDisc(); renderSlots(); }
+
+/* ================= drag thumbnails to rearrange ================= */
+var suppressSlotClick = false;
+function startSlotDrag(e, el){
+  var from = +el.getAttribute("data-slot");
+  if(!frames[from]) return;
+  var startX = e.clientX, startY = e.clientY, active = false, target = null;
+  function slotAt(x, y){
+    var n = document.elementFromPoint(x, y);
+    while(n && !(n.classList && n.classList.contains("slot"))) n = n.parentElement;
+    return n;
+  }
+  function move(ev){
+    if(!active){
+      if(Math.hypot(ev.clientX-startX, ev.clientY-startY) < 8) return;
+      active = true;
+      el.classList.add("dragging");
+      setStatus("Drag to a new position, then let go to move frame " + (from+1) + ".");
+    }
+    ev.preventDefault();
+    var over = slotAt(ev.clientX, ev.clientY);
+    Array.prototype.forEach.call($("slots").querySelectorAll(".drop-target"),
+      function(n){ n.classList.remove("drop-target"); });
+    target = over ? +over.getAttribute("data-slot") : null;
+    if(over && target !== from) over.classList.add("drop-target");
+  }
+  function up(){
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", up);
+    document.removeEventListener("pointercancel", up);
+    if(!active) return;
+    suppressSlotClick = true;
+    if(target === null || target === from){ renderSlots(); return; }
+    commitWork(false);                       // keep any in-progress framing
+    var moved = frames.splice(from, 1)[0];
+    frames.splice(target, 0, moved);         // shift the others along
+    selected = target;
+    loadWork(selected);
+    renderAll();
+    setStatus("Moved to frame " + (target+1) + ". Drag thumbnails to rearrange the sequence.");
+  }
+  document.addEventListener("pointermove", move, { passive: false });
+  document.addEventListener("pointerup", up);
+  document.addEventListener("pointercancel", up);
+}
 
 /* ================= slot selection / commit ================= */
 function commitWork(markFramed){

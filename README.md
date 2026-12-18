@@ -73,3 +73,12 @@ Pushes to `main` deploy to GitHub Pages via
 Part of the LTSDM custom cartridge project:
 [LTSDM_hack](https://github.com/mtkimmins/LTSDM_hack) ·
 [LTSDM-modder](https://github.com/mtkimmins/LTSDM-modder)
+
+## Links
+- Repo: https://github.com/mtkimmins/LTSDM_filmmaker
+- Report a bug: https://docs.google.com/forms/d/e/1FAIpQLScvv94ex5xm6zr_Z8tzJDoyYgvCsrB4t4Sn9iDDUEu9pznHWQ/viewform
+  (Google Form "LTSDM Filmmaker — Bug report", anyone with the link,
+  no email collection; answers recorded in the form responses.
+  Edit: https://docs.google.com/forms/d/1mpIcAJpVoz2RtZex_QzkAHeniE2l0k7bR6XvTgVwqOs/edit)
+- Drag thumbnails in the frame strip to rearrange the sequence
+  (added 2026-12-18); framing travels with each photo.
