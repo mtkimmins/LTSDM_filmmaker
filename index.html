@@ -249,7 +249,8 @@
           <button type="button" id="sideCarousel" aria-pressed="true">Toward carousel (mirrored, default)</button>
         </div>
         <div style="display:grid;gap:10px;margin-top:16px">
-          <button class="btn primary big" id="exportSheetBtn" type="button">Download 5-disc sheet (Letter SVG)</button>
+          <button class="btn primary big" id="exportPngBtn" type="button">Download 5-disc sheet (Letter PNG, 300 dpi)</button>
+          <button class="btn big" id="exportSheetBtn" type="button">Download 5-disc sheet (Letter SVG)</button>
           <button class="btn big" id="exportDiscBtn" type="button">Download single disc (SVG)</button>
         </div>
         <ul class="notes" style="padding-left:1.2em;margin-bottom:0">
@@ -395,7 +396,7 @@ function makeThumb(frame, rotation, rect){
   var bx = rect.x + rect.w/2 - bw/2, by = rect.y + rect.h/2 - bh/2;
   var src = effCanvas(frame, rotation), sd = frame._effScale;
   var out = document.createElement("canvas");
-  out.width = 960; out.height = 820;           // 200 px per mm at 4.8x4.1 mm
+  out.width = 480; out.height = 410;           // 100 px per mm at 4.8x4.1 mm
   var g = out.getContext("2d");
   g.fillStyle = "#000"; g.fillRect(0,0,out.width,out.height);
   var sx = bx*sd, sy = by*sd, sw = bw*sd, sh = bh*sd;
@@ -406,7 +407,7 @@ function makeThumb(frame, rotation, rect){
       (ix-sx)/sw*out.width, (iy-sy)/sh*out.height,
       (ix2-ix)/sw*out.width, (iy2-iy)/sh*out.height);
   }
-  return out.toDataURL("image/jpeg", 0.9);
+  return out.toDataURL("image/jpeg", 0.88);
 }
 function thumbFromState(frame){
   var W = 1000, H = 750, st = frame.state, d = effDims(frame.img, frame.rotation);
@@ -496,6 +497,18 @@ function frameRectPath(cx, cy, i){
     });
   return "M" + pts.join(" L") + " Z";
 }
+function imageDefs(thumbs){
+  // Each photo embedded ONCE; discs <use> it. (Embedding per disc made
+  // the 5-disc sheet 10-25 MB and unopenable in Drive/iOS viewers.)
+  var out = ["<defs>"];
+  thumbs.forEach(function(t, i){
+    if(t) out.push('<image id="frameImg'+i+'" href="'+t+'" x="'+(-BLEED_W/2)+
+      '" y="'+(-BLEED_H/2)+'" width="'+BLEED_W+'" height="'+BLEED_H+
+      '" preserveAspectRatio="xMidYMid slice"/>');
+  });
+  out.push("</defs>");
+  return out.join("\n");
+}
 function discGroup(cx, cy, opts){
   opts = opts || {};
   var out = [];
@@ -507,9 +520,8 @@ function discGroup(cx, cy, opts){
     if(!thumb) continue;
     var c = frameCenter(cx, cy, i);
     var rot = c.deg + (flipped ? -90 : 90);
-    out.push('<image href="'+thumb+'" x="'+(-BLEED_W/2)+'" y="'+(-BLEED_H/2)+
-      '" width="'+BLEED_W+'" height="'+BLEED_H+'" preserveAspectRatio="xMidYMid slice"'+
-      ' transform="translate('+f3(c.x)+' '+f3(c.y)+') rotate('+rot+')"/>');
+    out.push('<use href="#frameImg'+i+'" transform="translate('+f3(c.x)+' '+f3(c.y)+
+      ') rotate('+rot+')"/>');
   }
   // black disc over the images, frames + centre hole knocked out
   var d = circlePath(cx, cy, DISC_R) + " " + circlePath(cx, cy, HOLE_R);
@@ -577,6 +589,7 @@ function currentThumbs(){
 }
 function renderDisc(){
   var parts = ['<svg viewBox="-25 -25 50 50" role="img" aria-label="Film disc preview">'];
+  parts.push(imageDefs(currentThumbs()));
   parts.push(discGroup(0, 0, { preview:true, thumbs: currentThumbs() }));
   for(var i=0;i<12;i++){
     var c = frameCenter(0, 0, i), t = i*30*Math.PI/180;
@@ -962,6 +975,7 @@ function sheetSVG(){
       '. Empty frames are clear.' +
       (mirrored ? ' MIRRORED print: seat printed side toward the carousel, blank side out.'
                 : ' Numbering is clockwise from the printed side.') + '</text>'];
+  out.push(imageDefs(thumbs));
   centers.forEach(function(c){ out.push(discGroup(c[0], c[1], { thumbs: thumbs })); });
   // notes beside the two-disc row
   var notes = ["Five identical discs —","spares in case a cut","goes wrong.",
@@ -987,6 +1001,7 @@ function singleDiscSVG(){
   return ['<?xml version="1.0" encoding="UTF-8"?>',
     '<svg xmlns="http://www.w3.org/2000/svg" width="52mm" height="70mm" viewBox="0 0 52 70">',
     '<rect x="0" y="0" width="52" height="70" fill="#fff"/>',
+    imageDefs(thumbs),
     discGroup(26, 26, { thumbs: thumbs }),
     '<text x="26" y="52" font-family="sans-serif" font-size="2.6" text-anchor="middle">Print at 100% / Actual size.</text>',
     '<text x="26" y="56" font-family="sans-serif" font-size="2.6" text-anchor="middle">Cut on the dashed 38.0 mm circle.</text>',
@@ -1011,6 +1026,7 @@ function exportWithWarning(kind){
   commitWork(false); renderAll();
   var filled = frames.filter(Boolean).length;
   var go = function(){
+    if(kind === "png"){ downloadPNG(); return; }
     if(kind === "sheet") download("ltsdm-film-sheet.svg", sheetSVG());
     else download("ltsdm-film-disc.svg", singleDiscSVG());
     setStatus("Downloaded! Print at 100% / Actual size and check the ruler before cutting.");
@@ -1022,6 +1038,35 @@ function exportWithWarning(kind){
       "Download anyway", "Keep framing", go);
   } else go();
 }
+function downloadPNG(){
+  // Rasterize the sheet SVG at 300 dpi: PNG previews/prints everywhere
+  // (Drive, iOS Files, AirPrint), where big SVGs often fail to open.
+  var svg = sheetSVG();
+  var url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  var img = new Image();
+  img.onload = function(){
+    var c = document.createElement("canvas");
+    c.width = 2550; c.height = 3300;           // US Letter at 300 dpi
+    var g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob(function(blob){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ltsdm-film-sheet.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      setStatus("PNG downloaded! Print at 100% / Actual size and check the ruler before cutting.");
+    }, "image/png");
+  };
+  img.onerror = function(){
+    URL.revokeObjectURL(url);
+    setStatus("PNG export failed in this browser — the SVG download should still work.");
+  };
+  img.src = url;
+}
+$("exportPngBtn").addEventListener("click", function(){ exportWithWarning("png"); });
 $("exportSheetBtn").addEventListener("click", function(){ exportWithWarning("sheet"); });
 $("exportDiscBtn").addEventListener("click", function(){ exportWithWarning("disc"); });
 

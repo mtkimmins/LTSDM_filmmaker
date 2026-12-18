@@ -52,6 +52,10 @@ over the top with the frame holes knocked out.
   against the carousel with the blank side exposed, protecting the
   ink from scratches. Seating and projection are unchanged; disc
   text reads correctly through the film.
+- Export fix (2026-12-17): photos embed once in <defs> and discs
+  <use> them (previously embedded per disc: 10-25 MB sheet,
+  unopenable in Drive/iOS). Thumbs 480x410. Added 300 dpi PNG sheet
+  export as the primary download.
 - Image orientation on the disc assumes the projector lens inverts the
   image back upright. If a test disc projects upside-down, use the
   orientation flip toggle in the app.
