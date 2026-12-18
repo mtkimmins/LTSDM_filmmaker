@@ -52,6 +52,10 @@ over the top with the frame holes knocked out.
   against the carousel with the blank side exposed, protecting the
   ink from scratches. Seating and projection are unchanged; disc
   text reads correctly through the film.
+- Export formats (2026-12-18): PDF primary (exact Letter size,
+  300 dpi sheet inside, opens/prints everywhere incl. Drive/iOS),
+  PNG secondary (lossless), SVG demoted to desktop/vector apps —
+  Drive/iOS refuse photo-embedded SVG even when valid and small.
 - Export fix (2026-12-17): photos embed once in <defs> and discs
   <use> them (previously embedded per disc: 10-25 MB sheet,
   unopenable in Drive/iOS). Thumbs 480x410. Added 300 dpi PNG sheet
